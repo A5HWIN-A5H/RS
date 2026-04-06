@@ -4,24 +4,13 @@ utils/feature_engineering.py
 Computes handcrafted node features for both users and items, and
 attaches them to the PyG Data object as Data.x.
 
-User features (for the classification task):
-  - mean_rating        : average rating given
-  - rating_variance    : variance of ratings
-  - n_ratings          : activity level (# ratings)
-  - rating_entropy     : entropy of rating distribution
-  - pct_high_ratings   : fraction of ratings >= 4
-  - rating_skewness    : skewness of rating distribution
-  - pct_target_ratings : (optional) fraction of ratings == 5.0
-
-Item features (for richer message passing):
-  - mean_rating        : average rating received
-  - n_ratings          : popularity (# ratings)
-  - popularity_rank    : normalised rank (0=least popular, 1=most popular)
-
-All features are StandardScaler-normalised unless cfg says otherwise.
+Unlike a fixed feature layout, this module honours the feature names
+listed in config.yaml so experiments can enable/disable feature columns
+without code changes.
 """
 
 import logging
+from typing import Dict, List
 
 import numpy as np
 import pandas as pd
@@ -57,9 +46,16 @@ def build_node_features(
         Same Data object with .x populated (shape [n_users+n_items, F]).
     """
     should_normalise = cfg["features"].get("normalise", True)
+    user_feature_names = cfg["features"].get("user", [])
+    item_feature_names = cfg["features"].get("item", [])
 
-    user_feat = _compute_user_features(ratings_df, n_users)
-    item_feat = _compute_item_features(ratings_df, n_items)
+    user_feat = _compute_user_features(ratings_df, n_users, user_feature_names)
+    item_feat = _compute_item_features(ratings_df, n_items, item_feature_names)
+
+    # Keep a uniform node feature width by padding each block to the same size.
+    max_width = max(user_feat.shape[1], item_feat.shape[1], 1)
+    user_feat = _pad_feature_block(user_feat, max_width)
+    item_feat = _pad_feature_block(item_feat, max_width)
 
     # Concatenate: rows 0..n_users-1 = users, rows n_users..end = items
     all_feat = np.vstack([user_feat, item_feat])
@@ -73,22 +69,65 @@ def build_node_features(
     graph_data.x = torch.tensor(all_feat, dtype=torch.float32)
 
     logger.info(
-        "Node features: shape=%s | users=%d features, items=%d features",
-        graph_data.x.shape, user_feat.shape[1], item_feat.shape[1],
+        "Node features: shape=%s | users=%d features %s | items=%d features %s",
+        graph_data.x.shape, user_feat.shape[1], user_feature_names,
+        item_feat.shape[1], item_feature_names,
     )
     return graph_data
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 
-def _compute_user_features(df: pd.DataFrame, n_users: int) -> np.ndarray:
-    """
-    Build a [n_users, F_user] feature matrix.
-    """
-    n_rating_bins = 5  # ratings 1..5
-    F = 6 + n_rating_bins  # 6 scalar features + 5-bin histogram
+def _compute_user_features(
+    df: pd.DataFrame,
+    n_users: int,
+    feature_names: List[str],
+) -> np.ndarray:
+    """Build a [n_users, F_user] feature matrix based on config feature names."""
+    if not feature_names:
+        return np.zeros((n_users, 1), dtype=np.float32)
 
-    feat = np.zeros((n_users, F), dtype=np.float32)
+    feature_values = _build_user_feature_columns(df)
+    _validate_feature_names(feature_names, feature_values, entity="user")
+    feat = np.zeros((n_users, len(feature_names)), dtype=np.float32)
+
+    for col_idx, name in enumerate(feature_names):
+        feat[:, col_idx] = feature_values[name]
+
+    return feat
+
+
+def _compute_item_features(
+    df: pd.DataFrame,
+    n_items: int,
+    feature_names: List[str],
+) -> np.ndarray:
+    """Build a [n_items, F_item] feature matrix based on config feature names."""
+    if not feature_names:
+        return np.zeros((n_items, 1), dtype=np.float32)
+
+    feature_values = _build_item_feature_columns(df, n_items)
+    _validate_feature_names(feature_names, feature_values, entity="item")
+    feat = np.zeros((n_items, len(feature_names)), dtype=np.float32)
+
+    for col_idx, name in enumerate(feature_names):
+        feat[:, col_idx] = feature_values[name]
+
+    return feat
+
+
+def _build_user_feature_columns(df: pd.DataFrame) -> Dict[str, np.ndarray]:
+    """Compute all supported user feature columns once, then select by name."""
+    n_users = int(df["user_id"].max()) + 1 if not df.empty else 0
+    feature_values = {
+        "mean_rating": np.zeros(n_users, dtype=np.float32),
+        "rating_variance": np.zeros(n_users, dtype=np.float32),
+        "n_ratings": np.zeros(n_users, dtype=np.float32),
+        "rating_entropy": np.zeros(n_users, dtype=np.float32),
+        "pct_high_ratings": np.zeros(n_users, dtype=np.float32),
+        "rating_skewness": np.zeros(n_users, dtype=np.float32),
+        "pct_target_ratings": np.zeros(n_users, dtype=np.float32),
+    }
 
     grouped = df.groupby("user_id")["rating"]
 
@@ -97,54 +136,66 @@ def _compute_user_features(df: pd.DataFrame, n_users: int) -> np.ndarray:
         if len(r) == 0:
             continue
 
-        mean_r    = r.mean()
-        var_r     = r.var() if len(r) > 1 else 0.0
-        n_r       = len(r)
-        pct_high  = float((r >= 4.0).mean())
-        if len(r) > 2 and not np.isclose(r.std(), 0.0):
-            skewness = float(skew(r))
-        else:
-            skewness = 0.0
-        if not np.isfinite(skewness):
-            skewness = 0.0
-        pct_five  = float((r == 5.0).mean())
-
-        # 5-bin rating histogram (counts for ratings 1,2,3,4,5)
-        hist, _ = np.histogram(r, bins=n_rating_bins, range=(0.5, 5.5))
+        hist, _ = np.histogram(r, bins=5, range=(0.5, 5.5))
         hist_norm = hist.astype(np.float32) / max(hist.sum(), 1)
 
-        # Rating entropy from histogram
-        ent = float(scipy_entropy(hist_norm + 1e-9))
+        skewness = 0.0
+        if len(r) > 2 and not np.isclose(r.std(), 0.0):
+            skewness = float(skew(r))
+            if not np.isfinite(skewness):
+                skewness = 0.0
 
-        feat[uid] = [mean_r, var_r, n_r, pct_high, skewness, pct_five] + hist_norm.tolist()
+        feature_values["mean_rating"][uid] = float(r.mean())
+        feature_values["rating_variance"][uid] = float(r.var()) if len(r) > 1 else 0.0
+        feature_values["n_ratings"][uid] = float(len(r))
+        feature_values["rating_entropy"][uid] = float(scipy_entropy(hist_norm + 1e-9))
+        feature_values["pct_high_ratings"][uid] = float((r >= 4.0).mean())
+        feature_values["rating_skewness"][uid] = skewness
+        feature_values["pct_target_ratings"][uid] = float((r == 5.0).mean())
 
-    return feat
+    return feature_values
 
 
-def _compute_item_features(df: pd.DataFrame, n_items: int) -> np.ndarray:
-    """
-    Build a [n_items, F_item] feature matrix.
-    Feature count must match F_user for a uniform x tensor.
-    We pad with zeros to match user feature width.
-    """
-    n_rating_bins = 5
-    F_user = 6 + n_rating_bins
-    feat = np.zeros((n_items, F_user), dtype=np.float32)
+def _build_item_feature_columns(df: pd.DataFrame, n_items: int) -> Dict[str, np.ndarray]:
+    """Compute all supported item feature columns once, then select by name."""
+    feature_values = {
+        "mean_rating": np.zeros(n_items, dtype=np.float32),
+        "n_ratings": np.zeros(n_items, dtype=np.float32),
+        "popularity_rank": np.zeros(n_items, dtype=np.float32),
+    }
 
     grouped = df.groupby("item_id")["rating"]
-    n_ratings_per_item = grouped.count()
-    max_count = n_ratings_per_item.max() if len(n_ratings_per_item) > 0 else 1
+    counts = grouped.count()
+    max_count = float(counts.max()) if len(counts) > 0 else 1.0
 
     for iid, ratings in grouped:
         r = ratings.values.astype(np.float32)
-        mean_r = r.mean()
-        n_r    = len(r)
-        # popularity_rank: normalise count to [0, 1]
-        pop_rank = n_r / max_count
+        feature_values["mean_rating"][iid] = float(r.mean())
+        feature_values["n_ratings"][iid] = float(len(r))
+        feature_values["popularity_rank"][iid] = float(len(r) / max_count)
 
-        # Use first 3 slots; rest remain 0 (items don't have same features)
-        feat[iid, 0] = mean_r
-        feat[iid, 2] = n_r
-        feat[iid, 3] = pop_rank  # re-use pct_high slot as popularity rank
+    return feature_values
 
-    return feat
+
+def _pad_feature_block(feat: np.ndarray, width: int) -> np.ndarray:
+    """Pad a feature matrix with zeros so all node types share the same width."""
+    if feat.shape[1] == width:
+        return feat
+
+    padded = np.zeros((feat.shape[0], width), dtype=np.float32)
+    padded[:, :feat.shape[1]] = feat
+    return padded
+
+
+def _validate_feature_names(
+    requested: List[str],
+    available: Dict[str, np.ndarray],
+    entity: str,
+) -> None:
+    """Fail fast when config requests unsupported feature names."""
+    unknown = [name for name in requested if name not in available]
+    if unknown:
+        raise ValueError(
+            f"Unsupported {entity} feature(s): {unknown}. "
+            f"Available: {sorted(available.keys())}"
+        )

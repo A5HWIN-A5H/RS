@@ -204,3 +204,185 @@
 2026-04-06 15:46:42,420 [INFO] utils.visualizer — Saved confusion matrix → outputs/plots/confusion_matrix.png
 2026-04-06 15:46:42,592 [INFO] utils.visualizer — Saved ROC curve → outputs/plots/roc_curve.png
 2026-04-06 15:46:42,592 [INFO] __main__ — Pipeline complete. Outputs written to: outputs
+2026-04-06 22:05:18,550 [INFO] __main__ — Config loaded from /home/shashidhar/Downloads/RS-main/config.yaml
+2026-04-06 22:05:18,551 [INFO] __main__ — Model=gcn | Attack=bandwagon | FakeRatio=10%
+2026-04-06 22:05:18,552 [INFO] __main__ — === SMOKE TEST MODE (synthetic data) ===
+2026-04-06 22:05:18,558 [INFO] attacks.injector — Attack: type=bandwagon | n_attackers=5 (10%) | targets=[18, 14, 13, 16, 6]
+2026-04-06 22:05:18,565 [INFO] attacks.injector — Injection complete: 50 real + 5 fake = 55 total users | 298 total ratings
+2026-04-06 22:05:18,619 [INFO] utils.graph_builder — Graph built: 85 nodes (55 users + 30 items) | 298 undirected edges
+2026-04-06 22:05:18,741 [INFO] utils.feature_engineering — Node features: shape=torch.Size([85, 7]) | users=7 features ['mean_rating', 'rating_variance', 'n_ratings', 'rating_entropy', 'pct_high_ratings', 'rating_skewness', 'pct_target_ratings'] | items=7 features ['mean_rating', 'n_ratings', 'popularity_rank']
+2026-04-06 22:05:18,745 [INFO] utils.splitter — Split train | 38 users | real=35 (92.1%) | fake=3 (7.9%)
+2026-04-06 22:05:18,745 [INFO] utils.splitter — Split val   | 8 users | real=7 (87.5%) | fake=1 (12.5%)
+2026-04-06 22:05:18,745 [INFO] utils.splitter — Split test  | 9 users | real=8 (88.9%) | fake=1 (11.1%)
+2026-04-06 22:05:18,834 [INFO] models.model_factory — Model: GCN | in_channels=7 | hidden=64 | layers=3 | params=9729
+2026-04-06 22:05:18,837 [INFO] train — Starting training for 5 epochs …
+2026-04-06 22:05:18,935 [INFO] train — Epoch   1/5 | train_loss=0.7592 | val_loss=0.6030 | val_acc=0.6250 | val_f1=0.4000 | val_auc=1.0000 | lr=0.005000
+2026-04-06 22:05:19,075 [INFO] train — Training complete. Best val F1 = 1.0000
+2026-04-06 22:05:19,112 [INFO] evaluate — Test results | Acc=0.8889 | Prec=0.5000 | Rec=1.0000 | F1=0.6667 | AUC=1.0000
+2026-04-06 22:05:19,113 [INFO] __main__ — Smoke test PASSED. Accuracy=0.8889
+2026-04-06 22:05:34,810 [INFO] __main__ — Config loaded from /home/shashidhar/Downloads/RS-main/config.yaml
+2026-04-06 22:05:34,810 [INFO] __main__ — Model=gcn | Attack=bandwagon | FakeRatio=10%
+2026-04-06 22:05:34,816 [INFO] __main__ — Device: cpu
+2026-04-06 22:05:34,816 [INFO] data.downloader — Dataset already present at data/raw/ml-100k/u.data — skipping download.
+2026-04-06 22:05:34,817 [INFO] data.preprocessor — Loading ratings from data/raw/ml-100k/u.data …
+2026-04-06 22:05:35,756 [INFO] data.preprocessor — Raw data: 100000 ratings, 943 users, 1682 items
+2026-04-06 22:05:35,772 [INFO] data.preprocessor — After cold-start filter (min 5 ratings): 943 users remaining
+2026-04-06 22:05:35,799 [INFO] data.preprocessor — Preprocessed: 100000 ratings | 943 users | 1682 items
+2026-04-06 22:05:35,824 [INFO] attacks.injector — Attack: type=bandwagon | n_attackers=94 (10%) | targets=[705, 1188, 1607, 1504, 1154]
+2026-04-06 22:05:35,840 [INFO] attacks.injector — Injection complete: 943 real + 94 fake = 1037 total users | 102350 total ratings
+2026-04-06 22:05:35,845 [INFO] utils.graph_builder — Graph built: 2719 nodes (1037 users + 1682 items) | 102350 undirected edges
+2026-04-06 22:05:38,271 [INFO] utils.feature_engineering — Node features: shape=torch.Size([2719, 7]) | users=7 features ['mean_rating', 'rating_variance', 'n_ratings', 'rating_entropy', 'pct_high_ratings', 'rating_skewness', 'pct_target_ratings'] | items=7 features ['mean_rating', 'n_ratings', 'popularity_rank']
+2026-04-06 22:05:38,277 [INFO] utils.splitter — Split train | 725 users | real=659 (90.9%) | fake=66 (9.1%)
+2026-04-06 22:05:38,277 [INFO] utils.splitter — Split val   | 155 users | real=141 (91.0%) | fake=14 (9.0%)
+2026-04-06 22:05:38,277 [INFO] utils.splitter — Split test  | 157 users | real=143 (91.1%) | fake=14 (8.9%)
+2026-04-06 22:05:38,346 [INFO] models.model_factory — Model: GCN | in_channels=7 | hidden=64 | layers=3 | params=9729
+2026-04-06 22:05:38,349 [INFO] train — Starting training for 200 epochs …
+2026-04-06 22:05:39,303 [INFO] train — Epoch   1/200 | train_loss=1.3663 | val_loss=0.5731 | val_acc=0.8968 | val_f1=0.6364 | val_auc=0.9858 | lr=0.005000
+2026-04-06 22:05:48,049 [INFO] train — Epoch  10/200 | train_loss=0.0137 | val_loss=0.0401 | val_acc=1.0000 | val_f1=1.0000 | val_auc=1.0000 | lr=0.005000
+2026-04-06 22:05:57,546 [INFO] train — Epoch  20/200 | train_loss=0.0024 | val_loss=0.0052 | val_acc=1.0000 | val_f1=1.0000 | val_auc=1.0000 | lr=0.002500
+2026-04-06 22:05:59,523 [INFO] train — Early stopping at epoch 22 (no improvement for 20 epochs). Best val F1 = 1.0000
+2026-04-06 22:05:59,523 [INFO] train — Training complete. Best val F1 = 1.0000
+2026-04-06 22:06:00,164 [INFO] evaluate — Test results | Acc=0.9936 | Prec=0.9333 | Rec=1.0000 | F1=0.9655 | AUC=1.0000
+2026-04-06 22:06:00,177 [INFO] evaluate — Metrics report saved → outputs/metrics_report.txt
+2026-04-06 22:06:00,177 [INFO] __main__ — Generating visualisations …
+2026-04-06 22:06:00,730 [INFO] utils.visualizer — Saved training curves → outputs/plots/training_curves.png
+2026-04-06 22:06:00,731 [INFO] utils.visualizer — Computing 2-D TSNE projection of 1037 user embeddings …
+2026-04-06 22:06:09,828 [INFO] utils.visualizer — Saved embedding plot → outputs/plots/embeddings.png
+2026-04-06 22:06:11,199 [INFO] utils.visualizer — Saved user distribution plot → outputs/plots/user_distributions.png
+2026-04-06 22:06:11,535 [INFO] utils.visualizer — Saved confusion matrix → outputs/plots/confusion_matrix.png
+2026-04-06 22:06:11,952 [INFO] utils.visualizer — Saved ROC curve → outputs/plots/roc_curve.png
+2026-04-06 22:06:11,952 [INFO] __main__ — Pipeline complete. Outputs written to: outputs
+2026-04-06 22:11:05,539 [INFO] __main__ — Config loaded from /home/shashidhar/Downloads/RS-main/config.yaml
+2026-04-06 22:11:05,540 [INFO] __main__ — Model=gcn | Attack=bandwagon | FakeRatio=10%
+2026-04-06 22:11:05,546 [INFO] __main__ — Device: cpu
+2026-04-06 22:11:05,547 [INFO] data.downloader — Dataset already present at data/raw/ml-100k/u.data — skipping download.
+2026-04-06 22:11:05,547 [INFO] data.preprocessor — Loading ratings from data/raw/ml-100k/u.data …
+2026-04-06 22:11:06,088 [INFO] data.preprocessor — Raw data: 100000 ratings, 943 users, 1682 items
+2026-04-06 22:11:06,099 [INFO] data.preprocessor — After cold-start filter (min 5 ratings): 943 users remaining
+2026-04-06 22:11:06,122 [INFO] data.preprocessor — Preprocessed: 100000 ratings | 943 users | 1682 items
+2026-04-06 22:11:06,157 [INFO] attacks.injector — Attack: type=bandwagon | n_attackers=94 (10%) | targets=[705, 1188, 1607, 1504, 1154]
+2026-04-06 22:11:06,180 [INFO] attacks.injector — Injection complete: 943 real + 94 fake = 1037 total users | 102350 total ratings
+2026-04-06 22:11:06,263 [INFO] utils.graph_builder — Graph built: 2719 nodes (1037 users + 1682 items) | 102350 undirected edges
+2026-04-06 22:11:08,630 [INFO] utils.feature_engineering — Node features: shape=torch.Size([2719, 7]) | users=7 features ['mean_rating', 'rating_variance', 'n_ratings', 'rating_entropy', 'pct_high_ratings', 'rating_skewness', 'pct_target_ratings'] | items=7 features ['mean_rating', 'n_ratings', 'popularity_rank']
+2026-04-06 22:11:08,635 [INFO] utils.splitter — Split train | 725 users | real=659 (90.9%) | fake=66 (9.1%)
+2026-04-06 22:11:08,635 [INFO] utils.splitter — Split val   | 155 users | real=141 (91.0%) | fake=14 (9.0%)
+2026-04-06 22:11:08,636 [INFO] utils.splitter — Split test  | 157 users | real=143 (91.1%) | fake=14 (8.9%)
+2026-04-06 22:11:08,712 [INFO] models.model_factory — Model: GCN | in_channels=7 | hidden=64 | layers=3 | params=9729
+2026-04-06 22:11:08,715 [INFO] train — Starting training for 200 epochs …
+2026-04-06 22:11:09,715 [INFO] train — Epoch   1/200 | train_loss=1.3663 | val_loss=0.5731 | val_acc=0.8968 | val_f1=0.6364 | val_auc=0.9858 | lr=0.005000
+2026-04-06 22:11:18,513 [INFO] train — Epoch  10/200 | train_loss=0.0137 | val_loss=0.0401 | val_acc=1.0000 | val_f1=1.0000 | val_auc=1.0000 | lr=0.005000
+2026-04-06 22:11:29,001 [INFO] train — Epoch  20/200 | train_loss=0.0024 | val_loss=0.0052 | val_acc=1.0000 | val_f1=1.0000 | val_auc=1.0000 | lr=0.002500
+2026-04-06 22:11:30,908 [INFO] train — Early stopping at epoch 22 (no improvement for 20 epochs). Best val F1 = 1.0000
+2026-04-06 22:11:30,908 [INFO] train — Training complete. Best val F1 = 1.0000
+2026-04-06 22:11:31,544 [INFO] evaluate — Test results | Acc=0.9936 | Prec=0.9333 | Rec=1.0000 | F1=0.9655 | AUC=1.0000
+2026-04-06 22:11:31,555 [INFO] evaluate — Metrics report saved → outputs/metrics_report.txt
+2026-04-06 22:11:31,555 [INFO] __main__ — Generating visualisations …
+2026-04-06 22:11:32,207 [INFO] utils.visualizer — Saved training curves → outputs/plots/training_curves.png
+2026-04-06 22:11:32,208 [INFO] utils.visualizer — Computing 2-D TSNE projection of 1037 user embeddings …
+2026-04-06 22:11:41,619 [INFO] utils.visualizer — Saved embedding plot → outputs/plots/embeddings.png
+2026-04-06 22:11:42,929 [INFO] utils.visualizer — Saved user distribution plot → outputs/plots/user_distributions.png
+2026-04-06 22:11:43,212 [INFO] utils.visualizer — Saved confusion matrix → outputs/plots/confusion_matrix.png
+2026-04-06 22:11:43,574 [INFO] utils.visualizer — Saved ROC curve → outputs/plots/roc_curve.png
+2026-04-06 22:11:43,574 [INFO] __main__ — Pipeline complete. Outputs written to: outputs
+2026-04-06 22:31:24,336 [INFO] __main__ — Config loaded from /tmp/shilling_ui_psuty9c8.yaml
+2026-04-06 22:31:24,339 [INFO] __main__ — Model=gcn | Attack=bandwagon | FakeRatio=10%
+2026-04-06 22:31:24,353 [INFO] __main__ — Config loaded from /tmp/shilling_ui_u0a0jz4q.yaml
+2026-04-06 22:31:24,354 [INFO] __main__ — Config loaded from /tmp/shilling_ui_ejeak8on.yaml
+2026-04-06 22:31:24,355 [INFO] __main__ — Model=gcn | Attack=bandwagon | FakeRatio=10%
+2026-04-06 22:31:24,355 [INFO] __main__ — Model=gcn | Attack=bandwagon | FakeRatio=10%
+2026-04-06 22:31:24,355 [INFO] __main__ — Config loaded from /tmp/shilling_ui_dtd6ls4u.yaml
+2026-04-06 22:31:24,359 [INFO] __main__ — Model=gcn | Attack=bandwagon | FakeRatio=10%
+2026-04-06 22:31:24,360 [INFO] __main__ — === SMOKE TEST MODE (synthetic data) ===
+2026-04-06 22:31:24,468 [INFO] __main__ — Device: cpu
+2026-04-06 22:31:24,469 [INFO] data.downloader — Dataset already present at data/raw/ml-100k/u.data — skipping download.
+2026-04-06 22:31:24,469 [INFO] data.preprocessor — Loading ratings from data/raw/ml-100k/u.data …
+2026-04-06 22:31:24,467 [INFO] __main__ — Device: cpu
+2026-04-06 22:31:24,470 [INFO] __main__ — Device: cpu
+2026-04-06 22:31:24,473 [INFO] data.downloader — Dataset already present at data/raw/ml-100k/u.data — skipping download.
+2026-04-06 22:31:24,473 [INFO] data.preprocessor — Loading ratings from data/raw/ml-100k/u.data …
+2026-04-06 22:31:24,472 [INFO] data.downloader — Dataset already present at data/raw/ml-100k/u.data — skipping download.
+2026-04-06 22:31:24,475 [INFO] data.preprocessor — Loading ratings from data/raw/ml-100k/u.data …
+2026-04-06 22:31:24,561 [INFO] attacks.injector — Attack: type=bandwagon | n_attackers=5 (10%) | targets=[18, 14, 13, 16, 6]
+2026-04-06 22:31:24,575 [INFO] attacks.injector — Injection complete: 50 real + 5 fake = 55 total users | 298 total ratings
+2026-04-06 22:31:25,490 [INFO] utils.graph_builder — Graph built: 85 nodes (55 users + 30 items) | 298 undirected edges
+2026-04-06 22:31:25,871 [INFO] utils.feature_engineering — Node features: shape=torch.Size([85, 7]) | users=7 features ['mean_rating', 'rating_variance', 'n_ratings', 'rating_entropy', 'pct_high_ratings', 'rating_skewness', 'pct_target_ratings'] | items=7 features ['mean_rating', 'n_ratings', 'popularity_rank']
+2026-04-06 22:31:25,895 [INFO] utils.splitter — Split train | 38 users | real=35 (92.1%) | fake=3 (7.9%)
+2026-04-06 22:31:25,898 [INFO] utils.splitter — Split val   | 8 users | real=7 (87.5%) | fake=1 (12.5%)
+2026-04-06 22:31:25,900 [INFO] utils.splitter — Split test  | 9 users | real=8 (88.9%) | fake=1 (11.1%)
+2026-04-06 22:31:25,946 [INFO] data.preprocessor — Raw data: 100000 ratings, 943 users, 1682 items
+2026-04-06 22:31:25,958 [INFO] data.preprocessor — After cold-start filter (min 5 ratings): 943 users remaining
+2026-04-06 22:31:26,036 [INFO] data.preprocessor — Preprocessed: 100000 ratings | 943 users | 1682 items
+2026-04-06 22:31:26,057 [INFO] data.preprocessor — Raw data: 100000 ratings, 943 users, 1682 items
+2026-04-06 22:31:26,066 [INFO] data.preprocessor — After cold-start filter (min 5 ratings): 943 users remaining
+2026-04-06 22:31:26,083 [INFO] data.preprocessor — Preprocessed: 100000 ratings | 943 users | 1682 items
+2026-04-06 22:31:26,115 [INFO] attacks.injector — Attack: type=bandwagon | n_attackers=94 (10%) | targets=[705, 1188, 1607, 1504, 1154]
+2026-04-06 22:31:26,139 [INFO] attacks.injector — Injection complete: 943 real + 94 fake = 1037 total users | 102350 total ratings
+2026-04-06 22:31:26,150 [INFO] attacks.injector — Attack: type=bandwagon | n_attackers=94 (10%) | targets=[705, 1188, 1607, 1504, 1154]
+2026-04-06 22:31:26,195 [INFO] utils.graph_builder — Graph built: 2719 nodes (1037 users + 1682 items) | 102350 undirected edges
+2026-04-06 22:31:26,219 [INFO] attacks.injector — Injection complete: 943 real + 94 fake = 1037 total users | 102350 total ratings
+2026-04-06 22:31:26,271 [INFO] models.model_factory — Model: GCN | in_channels=7 | hidden=64 | layers=3 | params=9729
+2026-04-06 22:31:26,278 [INFO] train — Starting training for 5 epochs …
+2026-04-06 22:31:26,352 [INFO] utils.graph_builder — Graph built: 2719 nodes (1037 users + 1682 items) | 102350 undirected edges
+2026-04-06 22:31:26,710 [INFO] data.preprocessor — Raw data: 100000 ratings, 943 users, 1682 items
+2026-04-06 22:31:26,722 [INFO] data.preprocessor — After cold-start filter (min 5 ratings): 943 users remaining
+2026-04-06 22:31:26,743 [INFO] data.preprocessor — Preprocessed: 100000 ratings | 943 users | 1682 items
+2026-04-06 22:31:26,778 [INFO] attacks.injector — Attack: type=bandwagon | n_attackers=94 (10%) | targets=[705, 1188, 1607, 1504, 1154]
+2026-04-06 22:31:26,802 [INFO] attacks.injector — Injection complete: 943 real + 94 fake = 1037 total users | 102350 total ratings
+2026-04-06 22:31:26,889 [INFO] utils.graph_builder — Graph built: 2719 nodes (1037 users + 1682 items) | 102350 undirected edges
+2026-04-06 22:31:27,895 [INFO] train — Epoch   1/5 | train_loss=1.0343 | val_loss=0.4504 | val_acc=1.0000 | val_f1=1.0000 | val_auc=1.0000 | lr=0.005000
+2026-04-06 22:31:28,578 [INFO] train — Training complete. Best val F1 = 1.0000
+2026-04-06 22:31:28,604 [INFO] evaluate — Test results | Acc=1.0000 | Prec=1.0000 | Rec=1.0000 | F1=1.0000 | AUC=1.0000
+2026-04-06 22:31:28,604 [INFO] __main__ — Smoke test PASSED. Accuracy=1.0000
+2026-04-06 22:31:32,055 [INFO] utils.feature_engineering — Node features: shape=torch.Size([2719, 7]) | users=7 features ['mean_rating', 'rating_variance', 'n_ratings', 'rating_entropy', 'pct_high_ratings', 'rating_skewness', 'pct_target_ratings'] | items=7 features ['mean_rating', 'n_ratings', 'popularity_rank']
+2026-04-06 22:31:32,060 [INFO] utils.splitter — Split train | 725 users | real=659 (90.9%) | fake=66 (9.1%)
+2026-04-06 22:31:32,060 [INFO] utils.splitter — Split val   | 155 users | real=141 (91.0%) | fake=14 (9.0%)
+2026-04-06 22:31:32,060 [INFO] utils.splitter — Split test  | 157 users | real=143 (91.1%) | fake=14 (8.9%)
+2026-04-06 22:31:32,205 [INFO] models.model_factory — Model: GCN | in_channels=7 | hidden=64 | layers=3 | params=9729
+2026-04-06 22:31:32,213 [INFO] train — Starting training for 200 epochs …
+2026-04-06 22:31:32,220 [INFO] utils.feature_engineering — Node features: shape=torch.Size([2719, 7]) | users=7 features ['mean_rating', 'rating_variance', 'n_ratings', 'rating_entropy', 'pct_high_ratings', 'rating_skewness', 'pct_target_ratings'] | items=7 features ['mean_rating', 'n_ratings', 'popularity_rank']
+2026-04-06 22:31:32,225 [INFO] utils.splitter — Split train | 725 users | real=659 (90.9%) | fake=66 (9.1%)
+2026-04-06 22:31:32,225 [INFO] utils.splitter — Split val   | 155 users | real=141 (91.0%) | fake=14 (9.0%)
+2026-04-06 22:31:32,225 [INFO] utils.splitter — Split test  | 157 users | real=143 (91.1%) | fake=14 (8.9%)
+2026-04-06 22:31:32,317 [INFO] models.model_factory — Model: GCN | in_channels=7 | hidden=64 | layers=3 | params=9729
+2026-04-06 22:31:32,321 [INFO] train — Starting training for 200 epochs …
+2026-04-06 22:31:32,885 [INFO] utils.feature_engineering — Node features: shape=torch.Size([2719, 7]) | users=7 features ['mean_rating', 'rating_variance', 'n_ratings', 'rating_entropy', 'pct_high_ratings', 'rating_skewness', 'pct_target_ratings'] | items=7 features ['mean_rating', 'n_ratings', 'popularity_rank']
+2026-04-06 22:31:32,892 [INFO] utils.splitter — Split train | 725 users | real=659 (90.9%) | fake=66 (9.1%)
+2026-04-06 22:31:32,892 [INFO] utils.splitter — Split val   | 155 users | real=141 (91.0%) | fake=14 (9.0%)
+2026-04-06 22:31:32,892 [INFO] utils.splitter — Split test  | 157 users | real=143 (91.1%) | fake=14 (8.9%)
+2026-04-06 22:31:32,984 [INFO] models.model_factory — Model: GCN | in_channels=7 | hidden=64 | layers=3 | params=9729
+2026-04-06 22:31:32,986 [INFO] train — Starting training for 200 epochs …
+2026-04-06 22:31:37,365 [INFO] train — Epoch   1/200 | train_loss=1.3663 | val_loss=0.5731 | val_acc=0.8968 | val_f1=0.6364 | val_auc=0.9858 | lr=0.005000
+2026-04-06 22:31:37,541 [INFO] train — Epoch   1/200 | train_loss=1.3663 | val_loss=0.5731 | val_acc=0.8968 | val_f1=0.6364 | val_auc=0.9858 | lr=0.005000
+2026-04-06 22:31:39,269 [INFO] train — Epoch   1/200 | train_loss=1.3663 | val_loss=0.5731 | val_acc=0.8968 | val_f1=0.6364 | val_auc=0.9858 | lr=0.005000
+2026-04-06 22:34:41,292 [INFO] __main__ — Config loaded from /home/shashidhar/Downloads/RS-main/config.yaml
+2026-04-06 22:34:41,297 [INFO] __main__ — Model=gcn | Attack=bandwagon | FakeRatio=10%
+2026-04-06 22:34:41,308 [INFO] __main__ — Device: cpu
+2026-04-06 22:34:41,309 [INFO] data.downloader — Dataset already present at data/raw/ml-100k/u.data — skipping download.
+2026-04-06 22:34:41,310 [INFO] data.preprocessor — Loading ratings from data/raw/ml-100k/u.data …
+2026-04-06 22:34:42,317 [INFO] data.preprocessor — Raw data: 100000 ratings, 943 users, 1682 items
+2026-04-06 22:34:42,330 [INFO] data.preprocessor — After cold-start filter (min 5 ratings): 943 users remaining
+2026-04-06 22:34:42,347 [INFO] data.preprocessor — Preprocessed: 100000 ratings | 943 users | 1682 items
+2026-04-06 22:34:42,373 [INFO] attacks.injector — Attack: type=bandwagon | n_attackers=94 (10%) | targets=[705, 1188, 1607, 1504, 1154]
+2026-04-06 22:34:42,399 [INFO] attacks.injector — Injection complete: 943 real + 94 fake = 1037 total users | 102350 total ratings
+2026-04-06 22:34:42,480 [INFO] utils.graph_builder — Graph built: 2719 nodes (1037 users + 1682 items) | 102350 undirected edges
+2026-04-06 22:34:44,997 [INFO] utils.feature_engineering — Node features: shape=torch.Size([2719, 7]) | users=7 features ['mean_rating', 'rating_variance', 'n_ratings', 'rating_entropy', 'pct_high_ratings', 'rating_skewness', 'pct_target_ratings'] | items=7 features ['mean_rating', 'n_ratings', 'popularity_rank']
+2026-04-06 22:34:45,004 [INFO] utils.splitter — Split train | 725 users | real=659 (90.9%) | fake=66 (9.1%)
+2026-04-06 22:34:45,005 [INFO] utils.splitter — Split val   | 155 users | real=141 (91.0%) | fake=14 (9.0%)
+2026-04-06 22:34:45,005 [INFO] utils.splitter — Split test  | 157 users | real=143 (91.1%) | fake=14 (8.9%)
+2026-04-06 22:34:45,121 [INFO] models.model_factory — Model: GCN | in_channels=7 | hidden=64 | layers=3 | params=9729
+2026-04-06 22:34:45,124 [INFO] train — Starting training for 200 epochs …
+2026-04-06 22:34:46,183 [INFO] train — Epoch   1/200 | train_loss=1.3663 | val_loss=0.5731 | val_acc=0.8968 | val_f1=0.6364 | val_auc=0.9858 | lr=0.005000
+2026-04-06 22:34:54,961 [INFO] train — Epoch  10/200 | train_loss=0.0137 | val_loss=0.0401 | val_acc=1.0000 | val_f1=1.0000 | val_auc=1.0000 | lr=0.005000
+2026-04-06 22:35:05,450 [INFO] train — Epoch  20/200 | train_loss=0.0024 | val_loss=0.0052 | val_acc=1.0000 | val_f1=1.0000 | val_auc=1.0000 | lr=0.002500
+2026-04-06 22:35:07,525 [INFO] train — Early stopping at epoch 22 (no improvement for 20 epochs). Best val F1 = 1.0000
+2026-04-06 22:35:07,525 [INFO] train — Training complete. Best val F1 = 1.0000
+2026-04-06 22:35:08,358 [INFO] evaluate — Test results | Acc=0.9936 | Prec=0.9333 | Rec=1.0000 | F1=0.9655 | AUC=1.0000
+2026-04-06 22:35:08,376 [INFO] evaluate — Metrics report saved → outputs/metrics_report.txt
+2026-04-06 22:35:08,377 [INFO] __main__ — Generating visualisations …
+2026-04-06 22:35:09,034 [INFO] utils.visualizer — Saved training curves → outputs/plots/training_curves.png
+2026-04-06 22:35:09,035 [INFO] utils.visualizer — Computing 2-D TSNE projection of 1037 user embeddings …
+2026-04-06 22:35:17,967 [INFO] utils.visualizer — Saved embedding plot → outputs/plots/embeddings.png
+2026-04-06 22:35:19,529 [INFO] utils.visualizer — Saved user distribution plot → outputs/plots/user_distributions.png
+2026-04-06 22:35:19,917 [INFO] utils.visualizer — Saved confusion matrix → outputs/plots/confusion_matrix.png
+2026-04-06 22:35:20,324 [INFO] utils.visualizer — Saved ROC curve → outputs/plots/roc_curve.png
+2026-04-06 22:35:20,325 [INFO] __main__ — Pipeline complete. Outputs written to: outputs
