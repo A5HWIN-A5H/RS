@@ -12,21 +12,19 @@ Plots produced:
 """
 
 import logging
-import os
 import inspect
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 import matplotlib
 matplotlib.use("Agg")   # non-interactive backend (safe for servers)
 import matplotlib.pyplot as plt
-import matplotlib.gridspec as gridspec
 import numpy as np
 import pandas as pd
 import seaborn as sns
 from sklearn.decomposition import PCA
 from sklearn.manifold import TSNE
-from sklearn.metrics import ConfusionMatrixDisplay, RocCurveDisplay, roc_curve, auc
+from sklearn.metrics import roc_curve, auc
 
 logger = logging.getLogger(__name__)
 
@@ -50,6 +48,14 @@ FAKE_COLOR = "#f78166"   # red-ish
 REAL_COLOR = "#56d364"   # green-ish
 
 
+def _prepare_plot_path(cfg: dict, filename: str) -> tuple[Path, int]:
+    """Create the plot directory and return the target path plus DPI."""
+    save_path = Path(cfg["visualization"]["plots_dir"]) / filename
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    dpi = cfg["visualization"].get("dpi", 150)
+    return save_path, dpi
+
+
 def plot_training_curves(
     history: Dict[str, List[float]],
     cfg: dict,
@@ -65,9 +71,7 @@ def plot_training_curves(
     cfg : dict
     filename : str
     """
-    save_path = Path(cfg["visualization"]["plots_dir"]) / filename
-    dpi = cfg["visualization"].get("dpi", 150)
-    save_path.parent.mkdir(parents=True, exist_ok=True)
+    save_path, dpi = _prepare_plot_path(cfg, filename)
 
     epochs = range(1, len(history["train_loss"]) + 1)
 
@@ -117,14 +121,17 @@ def plot_embeddings(
     filename   : str
     """
     method = cfg["visualization"].get("embedding_method", "tsne").lower()
-    save_path = Path(cfg["visualization"]["plots_dir"]) / filename
-    dpi = cfg["visualization"].get("dpi", 150)
+    save_path, dpi = _prepare_plot_path(cfg, filename)
 
     logger.info("Computing 2-D %s projection of %d user embeddings …", method.upper(), len(embeddings))
 
-    if method == "tsne":
+    if len(embeddings) < 2:
+        logger.warning("Skipping embedding plot: need at least 2 embeddings, got %d.", len(embeddings))
+        return
+
+    if method == "tsne" and len(embeddings) >= 3:
         perplexity = cfg["visualization"].get("tsne_perplexity", 30)
-        perplexity = min(perplexity, max(5, len(embeddings) - 1))
+        perplexity = max(1, min(perplexity, len(embeddings) - 1))
         tsne_kwargs = {
             "n_components": 2,
             "perplexity": perplexity,
@@ -137,6 +144,8 @@ def plot_embeddings(
             tsne_kwargs["n_iter"] = 1000
         reducer = TSNE(**tsne_kwargs)
     else:
+        if method == "tsne":
+            logger.info("Falling back to PCA for embedding plot because only %d samples are available.", len(embeddings))
         reducer = PCA(n_components=2, random_state=42)
 
     coords = reducer.fit_transform(embeddings)
@@ -171,8 +180,7 @@ def plot_user_distributions(
     Side-by-side distribution plots: rating counts and mean ratings for
     real vs fake users.
     """
-    save_path = Path(cfg["visualization"]["plots_dir"]) / filename
-    dpi = cfg["visualization"].get("dpi", 150)
+    save_path, dpi = _prepare_plot_path(cfg, filename)
 
     user_stats = ratings_df.groupby("user_id")["rating"].agg(["count", "mean"]).reset_index()
     user_stats["is_fake"] = labels[user_stats["user_id"].values]
@@ -212,8 +220,7 @@ def plot_confusion_matrix(
     filename: str = "confusion_matrix.png",
 ) -> None:
     """Normalised confusion matrix heatmap."""
-    save_path = Path(cfg["visualization"]["plots_dir"]) / filename
-    dpi = cfg["visualization"].get("dpi", 150)
+    save_path, dpi = _prepare_plot_path(cfg, filename)
 
     from sklearn.metrics import confusion_matrix
     cm = confusion_matrix(y_true, y_pred, normalize="true")
@@ -242,8 +249,15 @@ def plot_roc_curve(
     filename: str = "roc_curve.png",
 ) -> None:
     """ROC curve with AUC annotation."""
-    save_path = Path(cfg["visualization"]["plots_dir"]) / filename
-    dpi = cfg["visualization"].get("dpi", 150)
+    save_path, dpi = _prepare_plot_path(cfg, filename)
+
+    unique_classes = np.unique(y_true)
+    if len(unique_classes) < 2:
+        logger.warning(
+            "Skipping ROC curve: need both classes present in y_true, got %s.",
+            unique_classes.tolist(),
+        )
+        return
 
     fpr, tpr, _ = roc_curve(y_true, y_scores)
     roc_auc = auc(fpr, tpr)
@@ -265,42 +279,37 @@ def plot_roc_curve(
 
 
 def plot_experiment_comparison(
-    results: List[Dict],
+    sweep_results: List[Dict],
     cfg: dict,
     filename: str = "experiment_comparison.png",
 ) -> None:
-    """
-    Bar chart comparing metrics across different attack intensities.
+    """Plot evaluation metrics across fake-ratio sweep runs."""
+    if not sweep_results:
+        logger.warning("Skipping experiment comparison plot: no sweep results provided.")
+        return
 
-    Parameters
-    ----------
-    results : list of dicts
-        Each dict has keys: 'fake_ratio', 'accuracy', 'precision', 'recall', 'f1', 'auc'
-    """
-    save_path = Path(cfg["visualization"]["plots_dir"]) / filename
-    dpi = cfg["visualization"].get("dpi", 150)
+    save_path, dpi = _prepare_plot_path(cfg, filename)
+    df = pd.DataFrame(sweep_results).sort_values("fake_ratio")
 
-    df = pd.DataFrame(results)
-    metrics = ["accuracy", "precision", "recall", "f1", "auc"]
-    colors  = ["#79c0ff", "#d2a8ff", REAL_COLOR, FAKE_COLOR, "#ffa657"]
+    fig, ax = plt.subplots(figsize=(9, 6))
+    for metric, color in [
+        ("accuracy", REAL_COLOR),
+        ("precision", "#79c0ff"),
+        ("recall", "#ffa657"),
+        ("f1", FAKE_COLOR),
+        ("auc", "#d2a8ff"),
+    ]:
+        if metric in df.columns:
+            ax.plot(df["fake_ratio"] * 100, df[metric], marker="o", linewidth=2, label=metric.upper(), color=color)
 
-    x     = np.arange(len(df))
-    width = 0.15
-
-    fig, ax = plt.subplots(figsize=(13, 6))
-    for i, (metric, color) in enumerate(zip(metrics, colors)):
-        offset = (i - len(metrics) / 2) * width
-        ax.bar(x + offset, df[metric], width, label=metric.capitalize(), color=color, alpha=0.85)
-
-    ax.set_xticks(x)
-    ax.set_xticklabels([f"{r:.0%} fake" for r in df["fake_ratio"]])
+    ax.set_title("Performance Across Attack Intensities", fontsize=13, fontweight="bold")
+    ax.set_xlabel("Fake User Ratio (%)")
     ax.set_ylabel("Score")
-    ax.set_ylim(0, 1.1)
-    ax.set_title("Detection Performance vs Attack Intensity", fontsize=13, fontweight="bold")
-    ax.legend(loc="lower right")
-    ax.grid(True, alpha=0.3, axis="y")
+    ax.set_ylim(0, 1.05)
+    ax.grid(True, alpha=0.3)
+    ax.legend()
 
     plt.tight_layout()
     plt.savefig(save_path, dpi=dpi, bbox_inches="tight")
     plt.close()
-    logger.info("Saved experiment comparison → %s", save_path)
+    logger.info("Saved experiment comparison plot → %s", save_path)
