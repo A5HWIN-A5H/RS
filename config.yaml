@@ -1,0 +1,91 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+#  Shilling Attack Detection — Configuration
+#  All hyperparameters, paths, and flags live here.
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# ── Dataset ──────────────────────────────────────────────────────────────────
+dataset:
+  name: ml-100k                    # options: ml-100k | ml-1m
+  raw_dir: data/raw
+  processed_dir: data/processed
+  download_url: https://files.grouplens.org/datasets/movielens/ml-100k.zip
+  rating_file: ml-100k/u.data      # path inside the zip
+  feedback_type: explicit          # explicit (ratings 1-5) | implicit (binary)
+  implicit_threshold: 3.5          # only used when feedback_type=implicit
+  min_user_ratings: 5              # drop users with fewer ratings (cold-start)
+
+# ── Attack Simulation ─────────────────────────────────────────────────────────
+attack:
+  type: bandwagon                  # random | average | bandwagon
+  fake_ratio: 0.10                 # fraction of fake users vs real users
+  n_target_items: 5                # items the attacker pushes
+  filler_ratio: 0.05               # fraction of catalogue used as filler
+  target_rating: 5.0               # rating given to target items
+  bandwagon_top_k: 20              # top-K popular items used by bandwagon
+
+# ── Graph Construction ────────────────────────────────────────────────────────
+graph:
+  use_edge_weights: true           # include normalised ratings as edge_attr
+  self_loops: false
+
+# ── Feature Engineering ───────────────────────────────────────────────────────
+features:
+  user:
+    - mean_rating
+    - rating_variance
+    - n_ratings
+    - rating_entropy
+    - pct_high_ratings
+    - rating_skewness
+    - pct_target_ratings
+  item:
+    - mean_rating
+    - n_ratings
+    - popularity_rank
+  normalise: true
+
+# ── Model ─────────────────────────────────────────────────────────────────────
+model:
+  type: gcn                        # gcn | sage | gat
+  hidden_channels: 64
+  num_layers: 3
+  dropout: 0.4
+  residual: true
+  # GAT-specific
+  gat_heads: 4
+  gat_concat: true
+  # SAGE-specific
+  sage_aggr: mean                  # mean | max | lstm
+
+# ── Training ─────────────────────────────────────────────────────────────────
+training:
+  epochs: 200
+  lr: 0.005
+  weight_decay: 5.0e-4
+  pos_weight: 10.0                 # BCEWithLogitsLoss weight for fake class
+  train_ratio: 0.70
+  val_ratio: 0.15
+  # test_ratio is implicit: 1 - train_ratio - val_ratio
+  early_stopping_patience: 20
+  lr_scheduler_patience: 10
+  lr_scheduler_factor: 0.5
+  random_seed: 42
+  checkpoint_dir: outputs/checkpoints
+
+# ── Evaluation ───────────────────────────────────────────────────────────────
+evaluation:
+  report_dir: outputs
+  experiment_ratios: [0.05, 0.10, 0.20]   # fake_ratio values for sweep
+
+# ── Visualisation ────────────────────────────────────────────────────────────
+visualization:
+  plots_dir: outputs/plots
+  embedding_method: tsne           # tsne | pca
+  tsne_perplexity: 30
+  dpi: 150
+
+# ── Advanced Extensions ───────────────────────────────────────────────────────
+extensions:
+  temporal_features: false
+  xai_explainer: false
+  anomaly_hybrid: false

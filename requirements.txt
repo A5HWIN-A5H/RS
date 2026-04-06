@@ -1,0 +1,24 @@
+# ── Core ML ──────────────────────────────────────────────────────────────────
+torch>=2.0.0
+torch-geometric>=2.4.0
+# Note: torch-scatter/sparse/cluster are optional C++ extensions for PyG.
+# PyG 2.4+ includes pure-PyTorch fallbacks — no separate install needed.
+# If you want maximum performance on very large graphs, install them manually
+# after confirming your Python/CUDA version has pre-built wheels available.
+
+# ── Data & Numerics ───────────────────────────────────────────────────────────
+numpy>=1.24.0
+pandas>=2.0.0
+scipy>=1.10.0
+
+# ── Visualisation ────────────────────────────────────────────────────────────
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# ── ML Utilities ─────────────────────────────────────────────────────────────
+scikit-learn>=1.3.0
+
+# ── Misc ─────────────────────────────────────────────────────────────────────
+requests>=2.31.0
+pyyaml>=6.0
+tqdm>=4.65.0
